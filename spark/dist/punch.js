@@ -71,11 +71,11 @@ function ask(sentence,isName=false,next=()=>{}){
  let id=talkID,u=new SpeechSynthesisUtterance(sentence),done=false
  let best=local.find(v=>v.lang.startsWith('en'))||(isName?local[0]:null)
  if(best)u.voice=best
- u.lang=best?.lang||'en-US';u.rate=.92;u.pitch=1.55
+ u.lang=best?.lang||'en-US';u.rate=.96;u.pitch=1.36
  u.onstart=()=>{if(id===talkID)animateJaw(id)}
  u.onerror=u.onend=()=>{if(id!==talkID||done)return;done=true;cancelAnimationFrame(animFrame);$('dialog .punch,main .punch')?.style.setProperty('--open',0);next()}
  voice.speak(u)
- if(isName)setTimeout(u.onend,2600)
+ if(isName)setTimeout(()=>{if(!done&&id===talkID){voice.cancel();u.onend()}},4800)
 }
 function narrate(...clips){
  stopTalk();const id=talkID
@@ -85,8 +85,8 @@ function narrate(...clips){
  const clip=clips.shift()
  if(!clip)return
  if(clip==='name')return ask(nick,true,next)
- speaker.src=clip+'.mp3'
- speaker.onended=next
+ speaker.volume=clip.startsWith('call')?.68:1; speaker.src=clip+'.mp3'
+ speaker.onended=()=>{if(id===talkID)setTimeout(next,160)}
  speaker.onplaying=()=>{if(id===talkID&&lips[clip])animateJaw(id,clip)}
  function begin(){retry=null;speaker.play().catch(e=>{if(id===talkID&&e.name==='NotAllowedError')retry=begin})}
  begin()
