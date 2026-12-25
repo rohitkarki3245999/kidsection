@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),feed=$('#feed'),modal=$('dialog'),panel=$('#panel'),topics=$('#topics')
-const shapes={
+const shapes={Games:'M7 5h10q4 0 5 12q0 5-6-1H8q-6 6-6 1Q3 5 7 5Zm-1 6h4m-2-2v4m7-1h.1m2-2h.1',
 Discover:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M16 8l-2.5 5.5L8 16l2.5-5.5Z',
 Saved:'M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5Z',
 'My badges':'M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5m-5 1h10',
@@ -20,32 +20,31 @@ const data=[
 [4,'Squirrels help plant forests!','Squirrels bury acorns to eat later. Some stay hidden in the soil and sprout into new oak trees.','What can a buried acorn grow into?','A pine tree|An oak tree|A sunflower',1]]
 let mode=0,topic=0,pos=0,list=[],state=JSON.parse(localStorage.wonder||'{"saved":[],"liked":[],"won":[]}'),voice=window.speechSynthesis
 function persist(){localStorage.wonder=JSON.stringify(state)}
-function pop(html){voice?.cancel();panel.innerHTML=html;modal.showModal()}
+function pop(html){stopTalk();panel.innerHTML=html;modal.showModal()}
 $('#close').onclick=()=>modal.close()
-function go(m=0,t=0,p=0){mode=m;topic=t;pos=p;render()}
-$('#logo').onclick=()=>go()
+function go(m=0,t=0,p=0){window.scrollTo(0,0);mode=m;topic=t;pos=p;render()}
+$('#logo').onclick=()=>go(4)
 $('#parent').innerHTML=icon('people')+'For parents'
 function render(){
-voice?.cancel()
-$('nav').innerHTML=['Discover','Saved','My badges'].map((x,i)=>'<button class="'+(mode===i?'on':'')+'" onclick="go('+i+')">'+icon(x)+x+'</button>').join('')
+stopTalk();clearTimeout(waitGame);feed.className='';document.body.classList.toggle('welcome',mode===4);topics.hidden=mode!==0;
+$('nav').innerHTML=['Discover','Saved','My badges','Games'].map((x,i)=>'<button class="'+(mode===i?'on':'')+'" onclick="go('+i+')">'+icon(x)+x+'</button>').join('')
 topics.innerHTML=mode?'':names.map((x,i)=>'<button class="'+(topic===i?'on':'')+'" onclick="go(0,'+i+')"><span>'+emoji[i]+'</span>'+x+'</button>').join('')
-if(topic)topics.children[topic]?.scrollIntoView({inline:'nearest',block:'nearest'})
+if(mode===4)return welcome();if(mode===5)return choose();if(mode===3)return games();if(topic)topics.children[topic]?.scrollIntoView({inline:'nearest',block:'nearest'})
 list=data.map((_,i)=>i).filter(i=>mode===1?state.saved.includes(i):!topic||data[i][0]===topic)
-if(mode===2){feed.innerHTML='<h1>My badges</h1><p>'+state.won.length+' of 8 quizzes solved. Solve both quizzes in a topic to earn its badge.</p><div class=grid>'+names.slice(1).map((x,j)=>{let n=state.won.filter(i=>data[i][0]===j+1).length;return '<div class=tile><b class="'+(n<2?'muted':'')+'">'+emoji[j+1]+'</b><h3>'+x+' explorer</h3>'+(n===2?'Earned!':n+' / 2')+'</div>'}).join('')+'</div>';return}
+if(mode===0&&!topic)list=Array.from({length:100},(_,i)=>list.filter(j=>data[j][0]===1+i%10)[Math.floor(i/10)]);if(mode===2){feed.innerHTML='<h1>My badges</h1><p>'+state.won.length+' of 100 quizzes solved. Solve 10 quizzes in a topic to earn its badge.</p><div class=grid>'+names.slice(1).map((x,j)=>{let n=state.won.filter(i=>data[i][0]===j+1).length;return '<div class=tile><b class="'+(n<10?'muted':'')+'">'+emoji[j+1]+'</b><h3>'+x+' explorer</h3>'+(n===10?'Earned!':n+' / 10')+'</div>'}).join('')+'</div>';return}
 if(pos>=list.length){feed.innerHTML='<div class=tile><b>'+(list.length?'🎉':'🔖')+'</b><h2>'+(list.length?'You reached the end!':'No saved facts yet')+'</h2><p>'+(list.length?'Take a break. What’s one thing you could teach a friend?':'Tap the bookmark on a fact to keep it here.')+'</p><button class=primary onclick="go()">Explore all topics</button></div>';return}
 let i=list[pos],[t,title,body]=data[i],s=state.saved.includes(i),l=state.liked.includes(i)
-feed.innerHTML=`<article class=card><div class=pic><img src="${i}.webp" alt="" draggable=false><div class=label>${emoji[t]} ${names[t]}</div><div class=tools><button aria-label="Read aloud" id=sound>${icon('sound')}</button><button aria-label="Save fact" aria-pressed="${s}" class="${s?'active':''}" onclick="toggle('saved',${i})">${icon('Saved',s)}</button></div></div><div class=copy><h1>${title}</h1><p>${body}</p><div class=line><button class="like ${l?'liked':''}" aria-pressed="${l}" onclick="toggle('liked',${i})">${icon('heart',l)} ${l?'Loved!':'Love it'}</button><button class=quiz onclick="quiz(${i})">${icon('bolt',true)} ${state.won.includes(i)?'Play again':'Quick quiz'}</button></div></div></article><aside><button aria-label="Previous fact" onclick="step(-1)" ${pos?'':'disabled'}>${icon('up')}</button>${pos+1} / ${list.length}<button class=primary aria-label="Next fact" onclick="step(1)">${icon('down')}</button></aside><div class=hint>${icon('mouse',false,18)} Scroll to discover more</div>`
+feed.innerHTML=`<article class=card><div class=pic>${art(i,t)}<div class=label>${emoji[t]} ${names[t]}</div><div class=tools><button aria-label="Read aloud" id=sound>${icon('sound')}</button><button aria-label="Save fact" aria-pressed="${s}" class="${s?'active':''}" onclick="toggle('saved',${i})">${icon('Saved',s)}</button></div></div><div class=copy><h1>${title}</h1><p>${body}</p><div class=line><button class="like ${l?'liked':''}" aria-pressed="${l}" onclick="toggle('liked',${i})">${icon('heart',l)} ${l?'Loved!':'Love it'}</button><button class=quiz onclick="quiz(${i})">${icon('bolt',true)} ${state.won.includes(i)?'Play again':'Quick quiz'}</button></div></div></article><aside><button aria-label="Previous fact" onclick="step(-1)" ${pos?'':'disabled'}>${icon('up')}</button>${pos+1} / ${list.length}<button class=primary aria-label="Next fact" onclick="step(1)">${icon('down')}</button></aside><div class=hint>${icon('mouse',false,18)} Scroll to discover more</div>`
 $('#sound').onclick=function(){if(!voice)return pop('<h2>Read aloud is unavailable in this browser.</h2>');if(voice.speaking){voice.cancel();this.className='';return}let u=new SpeechSynthesisUtterance(title+' '+body);u.lang='en-US';u.rate=.9;this.className='active';u.onend=()=>this.className='';u.onerror=()=>{this.className=''};voice.speak(u)}
 }
 function toggle(k,i){let a=state[k],j=a.indexOf(i);if(j<0)a.push(i);else a.splice(j,1);if(mode===1&&k==='saved')pos=Math.min(pos,Math.max(0,a.length-1));persist();render()}
-function quiz(i){pop('<h3>⚡ Quick quiz</h3><h2>'+data[i][3]+'</h2>'+data[i][4].split('|').map((a,j)=>'<button onclick="answer(this,'+i+','+j+')">'+a+'</button>').join('')+'<p role=status></p>')}
+function quiz(i){pop('<h3>⚡ Quick quiz</h3><h2>'+data[i][3]+'</h2>'+shuffle(data[i][4].split('|').map((a,j)=>({a,j}))).map(({a,j})=>'<button onclick="answer(this,'+i+','+j+')">'+a+'</button>').join('')+'<p role=status></p>')}
 function answer(b,i,j){if(j!==data[i][5]){b.disabled=true;$('#panel p').textContent='Try another answer!';return}if(!state.won.includes(i))state.won.push(i);persist();render();pop('<h2>🎉 You got it!</h2><p>'+data[i][2]+'</p><button class=primary onclick="modal.close();step(1)">Continue</button>')}
-function step(d){if(!modal.open&&mode!==2&&list.length&&pos+d>=0&&pos+d<=list.length){pos+=d;render();window.scrollTo(0,0)}}
-onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)&&!modal.open){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}}
+function step(d){if(!modal.open&&mode<=1&&list.length&&pos+d>=0&&pos+d<=list.length){pos+=d;render();window.scrollTo(0,0)}}
+onkeydown=e=>{if(mode<=1&&['ArrowDown','ArrowUp'].includes(e.key)&&!modal.open){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}}
 let last=0,start
 addEventListener('wheel',e=>{if(modal.open||e.ctrlKey||Math.abs(e.deltaY)<8)return;let now=Date.now(),idle=now-last>250;last=now;if(idle&&(e.deltaY>0?innerHeight+scrollY>=document.body.scrollHeight-2:scrollY<=0))step(Math.sign(e.deltaY))})
 feed.ontouchstart=e=>start=[e.touches[0].clientY,scrollY]
 feed.ontouchend=e=>{let d=start[0]-e.changedTouches[0].clientY;if(Math.abs(d)>55&&(d>0?start[1]+innerHeight>=document.body.scrollHeight-4:start[1]<=0))step(Math.sign(d))}
-render()
-$('#parent').onclick=()=>pop('<h2>For parents</h2><p>Explore eight illustrated facts together. After each quiz, try asking your child to explain the answer in their own words.</p><h3>Progress on this device</h3><p>'+state.won.length+' quizzes solved · '+state.saved.length+' saved facts. Progress stays in this browser. No child account is needed.</p><button onclick="clearPrompt()">Reset progress</button>')
+$('#parent').onclick=()=>pop('<h2>For parents</h2><p>Explore 100 lessons and three games together. Milo uses an optional nickname only until this page reloads. Name playback uses local speech when available. After each quiz, try asking your child to explain the answer in their own words.</p><h3>Progress on this device</h3><p>'+state.won.length+' quizzes solved · '+state.saved.length+' saved facts. Progress stays in this browser. No child account is needed.</p><button onclick="clearPrompt()">Reset progress</button>')
 function clearPrompt(){pop('<h2>Clear all badges, likes and saved facts?</h2><button onclick="localStorage.removeItem(\'wonder\');location.reload()">Clear everything</button><button onclick="modal.close()">Cancel</button>')}
