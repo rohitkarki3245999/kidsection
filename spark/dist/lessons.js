@@ -40,7 +40,7 @@ const extra=`🐙|Eight bendy arms|An octopus has eight arms lined with suckers.
 🦓|A stripey fingerprint|Each zebra has its own stripe pattern. Researchers use photos of stripes to tell zebras apart.|What makes a zebra easy to identify?|Stripe pattern|Number of legs|Number of ears
 🐨|Koalas carry tiny babies|A baby koala is called a joey. It grows inside its mother’s pouch before riding on her back.|What is a baby koala called?|Joey|Calf|Kitten
 🕷️|Count a spider’s legs|Spiders have eight legs. Insects have six. Count the legs to help tell them apart.|How many legs does an insect have?|6|8|10
-🍌🍌🍌|Count Milo’s bananas|Point to each banana once. One, two, three! The last number tells you how many there are.|How many bananas do you see?|3|2|4
+🍌🍌🍌|Count Punch’s bananas|Point to each banana once. One, two, three! The last number tells you how many there are.|How many bananas do you see?|3|2|4
 🍎🍎 + 🍎|One more apple|Start with two apples and add one more. Count all the apples together.|What is two plus one?|3|1|4
 5 − 2|Two birds fly away|Five birds sit on a branch. Two fly away. Count back two steps from five to find the answer.|How many birds stay?|3|5|2
 2, 4, 6, ?|Jump in twos|Start at two and add two each time. Four, six… take one more jump!|Which number comes next?|8|7|9
@@ -49,7 +49,7 @@ const extra=`🐙|Eight bendy arms|An octopus has eight arms lined with suckers.
 🍕|Share a pizza|Cut a pizza into two equal pieces. Each piece is one half. Put both halves together to make one whole.|How many halves make a whole?|2|3|4
 🔵🟡🔵🟡|Spot the pattern|Blue, yellow, blue, yellow. The same pair repeats. Try clapping on blue and tapping on yellow.|Which color comes next?|Blue|Yellow|Red
 9   6|Compare two numbers|Count to nine on your fingers. Now show six fingers. Nine fingers take up more space than six.|Which number is bigger?|9|6|They are equal
-0|Zero means none|Milo had one banana. He ate it. Now his empty plate has zero bananas on it.|How many bananas are left?|0|1|2
+0|Zero means none|Punch had one banana. He ate it. Now his empty plate has zero bananas on it.|How many bananas are left?|0|1|2
 🧊|Ice is frozen water|When ice warms up enough, it melts. The solid ice becomes liquid water.|What does melting ice become?|Water|Wood|Stone
 🧲|A magnet can pull|Magnets attract iron. A magnet can pull an iron paper clip without even touching it.|Which object will a magnet attract?|Iron clip|Wooden spoon|Paper
 🔦|Make a shadow|Light travels in straight lines through air. Put your hand between a lamp and a wall to block the light.|What makes the shadow?|Blocked light|Cold air|Loud sound
