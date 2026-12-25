@@ -1,0 +1,4 @@
+# WonderPop
+Serve spark/dist and adult/dist on separate hosts as static directories. No build is required. Use HTTPS for production. The children’s site stores progress locally. The parent guide uses Supabase Auth and PostgREST with a browser publishable key. Never place a secret or service role key in dist.
+
+The original project already has the schema and authorized email. For a fresh database, apply adult/migration.sql once and insert the approved lowercase email into private.catalog_admins through the SQL editor. Update adult/dist/config.js with the project URL and publishable key. Set the Supabase Auth Site URL to the parent guide. Verify the authorized email and sign in via Manage links. Use only approved affiliate product URLs. Confirm retailer eligibility and disclosures before publication.
