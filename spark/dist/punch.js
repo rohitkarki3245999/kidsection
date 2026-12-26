@@ -50,12 +50,12 @@ let retry=null,animFrame=0
 const speaker=new Audio()
 speaker.preload='auto'
 function stopTalk(){
- talkID++;retry=null;cancelAnimationFrame(animFrame);speaker.onended=speaker.onplaying=speaker.onerror=null;speaker.pause();voice?.cancel()
+ document.querySelectorAll('.speaking').forEach(p=>p.classList.remove('speaking'));talkID++;retry=null;cancelAnimationFrame(animFrame);speaker.ontimeupdate=speaker.onloadedmetadata=speaker.onended=speaker.onplaying=speaker.onerror=null;speaker.pause();voice?.cancel()
  document.querySelectorAll('.punch').forEach(p=>p.style.setProperty('--open',0))
 }
 function animateJaw(id,clip){
  let face=$(modal.open?'dialog .punch':'.punch')
- if(!face)return
+ if(!face)return;face.classList.add('speaking')
  function jaw(now){
  if(id!==talkID)return
  let n=clip?(Number(lips[clip]?.[Math.floor(speaker.currentTime*20)])||0)/9:Math.abs(Math.sin(now*.019))*.9
@@ -73,7 +73,7 @@ function ask(sentence,isName=false,next=()=>{}){
  if(best)u.voice=best
  u.lang=best?.lang||'en-US';u.rate=.96;u.pitch=1.36
  u.onstart=()=>{if(id===talkID)animateJaw(id)}
- u.onerror=u.onend=()=>{if(id!==talkID||done)return;done=true;cancelAnimationFrame(animFrame);$('dialog .punch,main .punch')?.style.setProperty('--open',0);next()}
+ u.onerror=u.onend=()=>{if(id!==talkID||done)return;done=true;document.querySelectorAll('.speaking').forEach(p=>p.classList.remove('speaking'));cancelAnimationFrame(animFrame);$('dialog .punch,main .punch')?.style.setProperty('--open',0);next()}
  voice.speak(u)
  if(isName)setTimeout(()=>{if(!done&&id===talkID){voice.cancel();u.onend()}},4800)
 }
@@ -83,7 +83,7 @@ function narrate(...clips){
  if(id!==talkID)return
  cancelAnimationFrame(animFrame);$('.punch')?.style.setProperty('--open',0)
  const clip=clips.shift()
- if(!clip)return
+ if(!clip){$('.speaking')?.classList.remove('speaking');return}
  if(clip==='name')return ask(nick,true,next)
  speaker.volume=clip.startsWith('call')?.68:1; speaker.src=clip+'.mp3'
  speaker.onended=()=>{if(id===talkID)setTimeout(next,160)}

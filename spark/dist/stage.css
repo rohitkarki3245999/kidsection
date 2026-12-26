@@ -1,0 +1,80 @@
+#trail{position:relative;height:65px;pointer-events:none;overflow:hidden;z-index:2}
+.vine{position:absolute;inset:3px 0 auto;height:8px;background:linear-gradient(#83512e,#43271d);box-shadow:0 -3px #618237}
+.vine:after,.vine:before{content:"";position:absolute;top:4px;background:repeating-linear-gradient(40deg,#508632 0 12px,#80ac44 13px 25px);width:120px;height:27px;clip-path:polygon(0 0,100% 0,90% 50%,72% 15%,62% 90%,49% 28%,37% 98%,26% 20%,10% 100%,0 63%)}
+.vine:after{right:0;transform:scaleX(-1)}
+.traveller{position:absolute;width:69px;animation:travel 23s ease-in-out infinite alternate}
+.hang{transform-origin:260px 50px;animation:hang 1.36s ease-in-out infinite alternate}
+.limb,.foot{transform-origin:260px 280px;animation:reach 1.36s ease-in-out infinite}
+.foot{animation-name:kick;transform-origin:260px 375px}.hand1,.foot0{animation-delay:-.68s}
+@keyframes travel{from{left:1%}to{left:calc(99% - 69px)}}
+@keyframes hang{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes reach{0%,52%,100%{transform:none}68%{transform:translate(-30px,48px) rotate(-9deg)}86%{transform:translate(35px,18px) rotate(7deg)}}
+@keyframes kick{50%{transform:rotate(31deg)}}
+body.exploring,body:has(.goBack){background:var(--deep);min-height:100vh;color:white;isolation:isolate}
+body.exploring:before,body:has(.goBack):before{content:'';position:fixed;inset:0;z-index:-2;background:linear-gradient(#06152d20,var(--deep) 138%),var(--view) center/cover}
+.exploring #topics{margin:0 auto 10px}
+.exploring #topics button,.beasts button,.chapters button,.goBack,.diets button,.card,dialog{color:#213143}
+.exploring #topics .on,.diets [aria-pressed=true]{color:#1e3442;background:#ffdd60}
+.exploring .hint,.exploring aside,.atlas>small{color:white;text-shadow:0 2px 5px #132535}
+.guideHead{text-shadow:0 2px 6px #061b30aa}
+.exploring .card,.chapters button{box-shadow:0 4px 0 #ffffff44,0 9px 22px #06152436}
+.land{outline:1px solid #fff6;box-shadow:0 12px 35px #06152445}
+.land:not(.valley):before{background-size:cover;background-position:center 45%}
+.land:not(.valley):after{background:linear-gradient(90deg,var(--deep),transparent 80%)}
+.legend{max-width:48%;z-index:1}
+.land i{pointer-events:none}
+[data-realm="1"] .land i{width:12px;height:12px;border-radius:50%;border:1px solid #fff9;background:radial-gradient(circle at 32% 22%,white 5%,transparent 24%);box-shadow:inset 0 -2px 4px #fff7}
+[data-realm="2"] .land i{animation:twinkle 3s infinite;top:34%}
+[data-realm="2"] .land i:nth-child(3n){top:74%}
+[data-realm="2"] .land i:nth-child(even){top:13%}
+@keyframes twinkle{50%{opacity:.12;transform:scale(.5)}}
+.actors{position:absolute;right:0;top:0;width:54%;height:100%}
+.actor{position:absolute;display:block;padding:0;background:transparent;width:24%;animation:orbit 8s ease-in-out infinite alternate;filter:drop-shadow(1px 7px 8px #08143066)}
+.actor:hover,.actor:focus-visible,.actor:has(:hover){animation-play-state:paused;filter:brightness(1.15)}
+.actor img,.planet{width:100%;aspect-ratio:1;display:block;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 9px #ffffff40}
+.actor small{display:inline-block;border-radius:30px;background:#fff;color:#162a45;padding:5px 14px;margin:-14px auto 0;font-size:.91rem;position:relative;white-space:nowrap}
+.a0{left:33%;top:17%;width:32%}.a1{left:6%;top:53%;width:18%;animation-delay:-4s}.a2{right:7%;top:47%;width:19%;animation-delay:-7s}
+.planet{background:radial-gradient(circle at 30% 23%,#fff7,transparent 43%,#210932bb 89%),repeating-linear-gradient(#eab572 0 8%,#ffd49c 9% 16%,#cc8453 18% 20%);box-shadow:inset 0 0 8px #fff9,0 0 26px #ffbf7355;transform:rotate(-19deg);position:relative}
+.a0 .planet:after{content:'';position:absolute;inset:35% -37%;border-radius:50%;border-bottom:clamp(7px,1vw,16px) solid #ffe4b2;box-shadow:0 4px #bd805b,0 7px #efb786}
+.a1 .planet{background:radial-gradient(circle at 30% 20%,#ffc182,#dc542c 44%,#53182b 76%)}.a2 .planet{background:radial-gradient(circle at 30% 20%,transparent,#09091f99),url(tile5.webp) center/135%}
+[data-realm="1"] .actor{animation-name:swim;animation-duration:9s;width:33%}
+[data-realm="1"] .a0{top:18%;left:42%}
+[data-realm="1"] .a1{top:61%;left:21%;width:23%}
+[data-realm="1"] .a2{top:60%;right:6%;width:17%}
+.tail,.fin{transform-box:fill-box;animation:strokeTail .48s infinite alternate;transform-origin:left center}
+@keyframes strokeTail{to{transform:scaleX(.62) rotate(9deg)}}
+@keyframes swim{0%{transform:translate(44%,0)}48%{transform:translate(-65%,18%)}51%{transform:translate(-65%,18%) scaleX(-1)}98%,100%{transform:translate(44%,0) scaleX(-1)}}
+@keyframes orbit{to{transform:translate(-14%,14%) rotate(5deg)}}
+.beasts span{display:flex}
+.exploring[data-realm="6"]{color:#183258;background:#e2f1fc}
+.exploring[data-realm="6"]:before,[data-realm="6"] .land:before{background:linear-gradient(#c6e2fe88 1px,transparent 1px),linear-gradient(90deg,#c6e2fe88 1px,transparent 1px),white;background-size:32px 32px;animation:none}
+[data-realm="6"] .land{border:10px ridge #abc1cb;color:#17355f}
+[data-realm="6"] .land:after,[data-realm="6"] .land i{display:none}
+[data-realm="6"] .legend :is(h1,p,strong),[data-realm="6"] .guideHead,[data-realm="6"] :is(aside,.hint){color:#153d6a;text-shadow:none}
+[data-realm="6"] .legend em{color:#1470ce}
+[data-realm="6"] .actor,[data-realm="6"] .beasts b{color:#155ab4;font:600 clamp(2rem,5vw,5rem) round;white-space:nowrap;filter:none}
+[data-realm="6"] .actor small{display:block;background:#fff4b5;margin:auto;width:max-content}
+[data-realm="6"] .beasts button{background:#fff6cd;aspect-ratio:1.22}
+[data-realm="6"] .beasts b{font-size:clamp(1rem,3vw,2.4rem)}
+[data-realm="6"] .beasts strong{background:none;color:#153d6a}
+.lessonPal{width:148px;background:transparent;float:right;padding:0;cursor:pointer}
+.speaking .wave{animation:teach 1.15s ease-in-out infinite alternate}
+@keyframes teach{from{transform:rotate(-44deg)}to{transform:rotate(6deg)}}
+.copy:after{content:"";display:block;clear:both}
+.copy .line{clear:both}
+.specimen .lessonPal{width:108px}
+#panel .specimen .lessonPal{width:108px;background:none;padding:0}
+@media(max-width:850px){.legend{max-width:51%}.actor small{font-size:.77rem;padding:4px 8px}.lessonPal{width:108px}}
+@media(max-width:620px){
+#trail{height:48px}.traveller{width:52px}
+.legend{max-width:none}.actors{width:100%;height:49%}.actor{max-width:114px}.a0{top:8%}.a1,.a2{top:38%;max-width:81px}
+.land:not(.valley):after{background:linear-gradient(transparent 20%,var(--deep) 61%)}
+.land:not(.valley) .legend{margin:196px 6% 24px}
+.guideHead b{font-size:.82rem}.lessonPal{width:95px}
+[data-realm="6"] .actor{top:33%}
+[data-realm="6"] .a0{top:8%}
+[data-realm="6"] .beasts span{padding:2px 7px;left:5px;top:5px}
+[data-realm="6"] .beasts strong{font-size:.92rem}
+}
+@media(prefers-reduced-motion:reduce){#trail *, .speaking .wave{animation:none!important}}
+
