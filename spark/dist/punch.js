@@ -50,7 +50,7 @@ let retry=null,animFrame=0
 const speaker=new Audio()
 speaker.preload='auto'
 function stopTalk(){
- document.querySelectorAll('.speaking').forEach(p=>p.classList.remove('speaking'));talkID++;retry=null;cancelAnimationFrame(animFrame);speaker.ontimeupdate=speaker.onloadedmetadata=speaker.onended=speaker.onplaying=speaker.onerror=null;speaker.pause();voice?.cancel()
+ document.querySelectorAll('.speaking').forEach(p=>p.classList.remove('speaking'));talkID++;retry=null;cancelAnimationFrame(animFrame);speaker.ontimeupdate=speaker.onloadedmetadata=speaker.onended=speaker.onplaying=speaker.onerror=null;speaker.pause()
  document.querySelectorAll('.punch').forEach(p=>p.style.setProperty('--open',0))
 }
 function animateJaw(id,clip){
@@ -64,27 +64,14 @@ function animateJaw(id,clip){
  }
  animFrame=requestAnimationFrame(jaw)
 }
-function ask(sentence,isName=false,next=()=>{}){
- if(!voice)return next()
- let local=voice.getVoices().filter(v=>v.localService)
- if(isName&&!local.length)return next()
- let id=talkID,u=new SpeechSynthesisUtterance(sentence),done=false
- let best=local.find(v=>v.lang.startsWith('en'))||(isName?local[0]:null)
- if(best)u.voice=best
- u.lang=best?.lang||'en-US';u.rate=.96;u.pitch=1.36
- u.onstart=()=>{if(id===talkID)animateJaw(id)}
- u.onerror=u.onend=()=>{if(id!==talkID||done)return;done=true;document.querySelectorAll('.speaking').forEach(p=>p.classList.remove('speaking'));cancelAnimationFrame(animFrame);$('dialog .punch,main .punch')?.style.setProperty('--open',0);next()}
- voice.speak(u)
- if(isName)setTimeout(()=>{if(!done&&id===talkID){voice.cancel();u.onend()}},4800)
-}
 function narrate(...clips){
  stopTalk();const id=talkID
  function next(){
  if(id!==talkID)return
- cancelAnimationFrame(animFrame);$('.punch')?.style.setProperty('--open',0)
+ cancelAnimationFrame(animFrame);$(modal.open?'dialog .punch':'.punch')?.style.setProperty('--open',0)
  const clip=clips.shift()
  if(!clip){$('.speaking')?.classList.remove('speaking');return}
- if(clip==='name')return ask(nick,true,next)
+
  speaker.volume=clip.startsWith('call')?.68:1; speaker.src=clip+'.mp3'
  speaker.onended=()=>{if(id===talkID)setTimeout(next,160)}
  speaker.onplaying=()=>{if(id===talkID&&lips[clip])animateJaw(id,clip)}
@@ -94,8 +81,8 @@ function narrate(...clips){
  next()
 }
 for(let event of ['click','keydown','touchend'])document.addEventListener(event,()=>{if(retry)retry()},true)
-voice?.getVoices()
-function talk(){if(mode===4)narrate('hello');else if(nick)narrate('nice','name','learn');else narrate('learn')}
+
+function talk(){if(mode===4)narrate('hello');else if(nick)narrate('nice','learn');else narrate('learn')}
 function welcome(){
  feed.className='wide'
  feed.innerHTML=`<div class=scene><div class=duo>${punch()}</div>

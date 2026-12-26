@@ -78,3 +78,45 @@ body.exploring:before,body:has(.goBack):before{content:'';position:fixed;inset:0
 }
 @media(prefers-reduced-motion:reduce){#trail *, .speaking .wave{animation:none!important}}
 
+#trail{--open:.25}
+#trail .jaw,#trail .tongue{transform-origin:260px 259px}
+.exploring #topics[hidden]+#feed{margin-top:8px}
+.exploring .pic img{object-position:center 42%}
+.welcome main{min-height:calc(100svh - 150px)}
+@media(max-width:620px){.legend h1{overflow-wrap:anywhere}[data-realm="6"] .legend h1{font-size:clamp(1.67rem,8vw,3rem)}.actor small{white-space:normal;line-height:1.15}.actors{z-index:2}.legend{z-index:auto}.legend button{position:relative;z-index:3}.welcome main{min-height:calc(100svh - 172px)}}
+#trail{height:126px;background:linear-gradient(180deg,#03241744,transparent 65%);overflow:hidden}
+#trail .vine{display:none}
+.tree,.ropes{position:absolute;top:0;left:0}
+.tree{height:100%;width:clamp(78px,14%,230px);filter:drop-shadow(0 3px 2px #08271833)}
+.tree.east{left:auto;right:0;transform:scaleX(-1)}
+.traveller{animation:none;transform-origin:50% 5px;width:67px;will-change:transform;filter:drop-shadow(1px 4px 3px #05261930)}
+.hang{animation:none}.limb{animation:none}.hand0{transform:translateX(95px)}.hand1{transform:translateX(-95px)}
+.foot{animation-duration:1.62s}
+.exploring:before{filter:saturate(1.16)}
+.exploring .land{background:transparent;outline:1px solid #ffffff69}
+.exploring .land:not(.valley):after{background:linear-gradient(90deg,color-mix(in srgb,var(--deep) 82%,transparent),transparent 76%)}
+.exploring .card,.exploring .chapters button,.exploring .goBack,.exploring #topics button:not(.on),.exploring .diets button[aria-pressed=false],.exploring dialog,.cloud,.picks button,.tile{backdrop-filter:blur(16px) saturate(130%);background:#ffffffc9;border:1px solid #ffffff94}
+.exploring .card{background:#ffffffc2;box-shadow:0 10px 38px #0003}
+.exploring .copy p,.exploring dialog p{color:#162738}
+.exploring .beasts button{background:#ffffff15;border:1px solid #ffffff78}
+.exploring .beasts img{opacity:.92}
+.exploring .chapters button:hover,.exploring #topics button:not(.on):hover{background:#fffd}
+.exploring:not([data-realm="6"]) .chapters button{background:color-mix(in srgb,var(--deep) 53%,transparent);color:white;border-color:#ffffff45;box-shadow:0 4px 9px #0002;text-shadow:0 1px 4px #001527}
+.exploring:not([data-realm="6"]) .chapters button:hover{background:var(--deep)}
+.exploring[data-realm="6"] .beasts button{background:#fff0afc4}
+[data-realm="2"] .tree{filter:hue-rotate(126deg) saturate(.8)}
+[data-realm="1"] .tree{filter:hue-rotate(56deg)}
+.exploring .land i{animation-duration:7s}
+.exploring .card .art{background:linear-gradient(120deg,#0914305c,#10183120),var(--view) center/cover}
+.exploring .card .art span{filter:drop-shadow(0 5px 9px #14243780)}
+.exploring[data-realm="6"] .card .art{background:linear-gradient(#c6e2fe88 1px,transparent 1px),linear-gradient(90deg,#c6e2fe88 1px,transparent 1px),white;background-size:32px 32px}
+#panel button.repeatQuiz{width:auto;background:#fff9;gap:7px;padding:8px 15px;border-radius:25px;margin-top:0}
+.lessonPal:not(button){cursor:default}
+.cloud:before,.cloud:after{background:#fffe}
+.welcome main{min-height:calc(100svh - 210px);padding-top:30px}
+@media(max-width:620px){
+ #trail{height:95px}.traveller{width:52px}.tree{width:23%}
+ .exploring .land:not(.valley):after{background:linear-gradient(transparent 17%,color-mix(in srgb,var(--deep) 88%,transparent) 60%)}
+ .welcome main{min-height:calc(100svh - 212px)}
+}
+
