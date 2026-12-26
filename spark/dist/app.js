@@ -22,26 +22,29 @@ let mode=0,topic=0,pos=0,list=[],state=JSON.parse(localStorage.wonder||'{"saved"
 function persist(){localStorage.wonder=JSON.stringify(state)}
 function pop(html){stopTalk();panel.innerHTML=html;modal.showModal()}
 $('#close').onclick=()=>{stopTalk();modal.close()};modal.addEventListener('cancel',()=>stopTalk());modal.addEventListener('close',()=>{let el=$('.lessonPal');if(el&&!el.children.length)el.innerHTML=punch();if(!modal.open&&mode!==6&&!$('.lessonPal'))stopTalk()})
-function go(m=0,t=0,p=0){window.scrollTo(0,0);mode=m;topic=t;pos=p;render()}
+function go(m=0,t=0,p=m===0?-1:0){window.scrollTo(0,0);mode=m;topic=m===0?t||3:t;pos=p;render()}
 $('#logo').onclick=()=>go(4)
 $('#parent').innerHTML=icon('people')+'For parents'
 function render(quiet=false){
 stopTalk();clearTimeout(waitGame);feed.className='';document.body.classList.toggle('welcome',mode===4);topics.hidden=mode!==0;
 $('nav').innerHTML=['Discover','Animal books','Games','Saved','My badges'].map((x,j)=>{let i=[0,6,3,1,2][j];return '<button class="'+(mode===i?'on':'')+'" onclick="go('+i+')">'+icon(x)+x+'</button>'}).join('')
-topics.innerHTML=mode?'':names.map((x,i)=>'<button class="'+(topic===i?'on':'')+'" onclick="go(0,'+i+')"><span>'+emoji[i]+'</span>'+x+'</button>').join('')
+document.body.classList.toggle('exploring',mode===0)
+topics.hidden=true
+if(mode===0&&pos<0)return atlas(topic)
+topics.innerHTML=''
 if(mode===6)return libraryView();if(mode===4)return welcome();if(mode===5)return choose();if(mode===3)return games();if(topic)topics.children[topic]?.scrollIntoView({inline:'nearest',block:'nearest'})
 list=data.map((_,i)=>i).filter(i=>mode===1?state.saved.includes(i):!topic||data[i][0]===topic)
 if(mode===0&&!topic)list=Array.from({length:100},(_,i)=>list.filter(j=>data[j][0]===1+i%10)[Math.floor(i/10)]);if(mode===2){feed.innerHTML='<h1>My badges</h1><p>'+state.won.length+' of 100 quizzes solved. Solve 10 quizzes in a topic to earn its badge.</p><div class=grid>'+names.slice(1).map((x,j)=>{let n=state.won.filter(i=>data[i][0]===j+1).length;return '<div class=tile><b class="'+(n<10?'muted':'')+'">'+emoji[j+1]+'</b><h3>'+x+' explorer</h3>'+(n===10?'Earned!':n+' / 10')+'</div>'}).join('')+'</div>';return}
-if(pos>=list.length){feed.innerHTML='<div class=tile><b>'+(list.length?'🎉':'🔖')+'</b><h2>'+(list.length?'You reached the end!':'No saved facts yet')+'</h2><p>'+(list.length?'Take a break. What’s one thing you could teach a friend?':'Tap the bookmark on a fact to keep it here.')+'</p><button class=primary onclick="go()">Explore all topics</button></div>';return}
+if(mode===0&&pos>=list.length)return go(0,topic);if(pos>=list.length){feed.innerHTML='<div class=tile><b>'+(list.length?'🎉':'🔖')+'</b><h2>'+(list.length?'You reached the end!':'No saved facts yet')+'</h2><p>'+(list.length?'Take a break. What’s one thing you could teach a friend?':'Tap the bookmark on a fact to keep it here.')+'</p><button class=primary onclick="go()">Explore all topics</button></div>';return}
 let i=list[pos],[t,title,body]=data[i],s=state.saved.includes(i),l=state.liked.includes(i)
-feed.innerHTML=`<article class=card><div class=pic>${art(i,t)}<div class=label>${emoji[t]} ${names[t]}</div><div class=tools><button aria-label="Save fact" aria-pressed="${s}" class="${s?'active':''}" onclick="toggle('saved',${i})">${icon('Saved',s)}</button></div></div><div class=copy><div class=lessonPal>${punch()}</div><h1>${title}</h1><p>${body}</p><div class=line><button class="like ${l?'liked':''}" aria-pressed="${l}" onclick="toggle('liked',${i})">${icon('heart',l)} ${l?'Loved!':'Love it'}</button><button class=quiz onclick="quiz(${i})">${icon('bolt',true)} ${state.won.includes(i)?'Play again':'Quick quiz'}</button></div></div></article><aside><button aria-label="Previous fact" onclick="step(-1)" ${pos?'':'disabled'}>${icon('up')}</button>${pos+1} / ${list.length}<button class=primary aria-label="Next fact" onclick="step(1)">${icon('down')}</button></aside><div class=hint>${icon('mouse',false,18)} Scroll to discover more</div>`
+feed.innerHTML=(mode===0?`<button class=goBack onclick="go(0,topic)">← Back to ${names[topic]}</button>`:"")+`<article class=card><div class=pic>${art(i,t)}<div class=label>${emoji[t]} ${names[t]}</div><div class=tools><button aria-label="Save fact" aria-pressed="${s}" class="${s?'active':''}" onclick="toggle('saved',${i})">${icon('Saved',s)}</button></div></div><div class=copy><div class=lessonPal>${punch()}</div><h1>${title}</h1><p>${body}</p><div class=line><button class="like ${l?'liked':''}" aria-pressed="${l}" onclick="toggle('liked',${i})">${icon('heart',l)} ${l?'Loved!':'Love it'}</button><button class=quiz onclick="quiz(${i})">${icon('bolt',true)} ${state.won.includes(i)?'Play again':'Quick quiz'}</button></div></div></article><aside><button aria-label="Previous fact" onclick="step(-1)" ${pos?'':'disabled'}>${icon('up')}</button>${pos+1} / ${list.length}<button class=primary aria-label="Next fact" onclick="step(1)">${icon('down')}</button></aside><div class=hint>${icon('mouse',false,18)} Scroll to discover more</div>`
 if(!quiet&&!modal.open)ask(title+' '+body)
 }
 function toggle(k,i){let a=state[k],j=a.indexOf(i);if(j<0)a.push(i);else a.splice(j,1);if(mode===1&&k==='saved')pos=Math.min(pos,Math.max(0,a.length-1));persist();render(true)}
 function quiz(i){$('.lessonPal')?.replaceChildren();pop('<div class=reader>'+punch()+'</div><h3>⚡ Quick quiz</h3><h2>'+data[i][3]+'</h2>'+shuffle(data[i][4].split('|').map((a,j)=>({a,j}))).map(({a,j})=>'<button onclick="answer(this,'+i+','+j+')">'+a+'</button>').join('')+'<p role=status></p>');ask(data[i][3])}
 function answer(b,i,j){if(j!==data[i][5]){b.disabled=true;$('#panel p').textContent='Try another answer!';return}if(!state.won.includes(i))state.won.push(i);persist();render();pop('<h2>🎉 You got it!</h2><p>'+data[i][2]+'</p><button class=primary onclick="modal.close();step(1)">Continue</button>')}
-function step(d){if(!modal.open&&mode<=1&&list.length&&pos+d>=0&&pos+d<=list.length){pos+=d;render();window.scrollTo(0,0)}}
-onkeydown=e=>{if(mode<=1&&['ArrowDown','ArrowUp'].includes(e.key)&&!modal.open){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}}
+function step(d){if(!modal.open&&mode<=1&&pos>=0&&list.length&&pos+d>=0&&pos+d<=list.length){pos+=d;render();window.scrollTo(0,0)}}
+onkeydown=e=>{if(mode<=1&&pos>=0&&['ArrowDown','ArrowUp'].includes(e.key)&&!modal.open){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}}
 let last=0,start
 addEventListener('wheel',e=>{if(modal.open||e.ctrlKey||Math.abs(e.deltaY)<8)return;let now=Date.now(),idle=now-last>250;last=now;if(idle&&(e.deltaY>0?innerHeight+scrollY>=document.body.scrollHeight-2:scrollY<=0))step(Math.sign(e.deltaY))})
 feed.ontouchstart=e=>start=[e.touches[0].clientY,scrollY]
